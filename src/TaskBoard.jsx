@@ -1,16 +1,35 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './TaskBoard.css'
 
-let nextId = 1
+const STORAGE_KEY = 'task-board-tasks'
+
+function loadTasks() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    return saved ? JSON.parse(saved) : []
+  } catch {
+    return []
+  }
+}
+
+function nextIdFrom(tasks) {
+  return tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1
+}
 
 export default function TaskBoard() {
-  const [tasks, setTasks] = useState([])
+  const [tasks, setTasks] = useState(loadTasks)
   const [input, setInput] = useState('')
+  const [nextId, setNextId] = useState(() => nextIdFrom(loadTasks()))
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
+  }, [tasks])
 
   function addTask() {
     const text = input.trim()
     if (!text) return
-    setTasks([...tasks, { id: nextId++, text, done: false }])
+    setTasks([...tasks, { id: nextId, text, done: false }])
+    setNextId(nextId + 1)
     setInput('')
   }
 
